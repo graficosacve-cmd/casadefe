@@ -6,18 +6,16 @@ import { Boton, BarraAvance, Etiqueta, EtiquetaFormato, LineaDorada, Saludo, Tar
 import { FORMATOS, type Formato } from "@/lib/formatos";
 
 const colores = [
-  ["Fondo", "bg-fondo", "#F7F2EC"],
-  ["Tarjeta", "bg-tarjeta", "#FFFCF8"],
-  ["Borde", "bg-borde", "#E8DDD2"],
-  ["Texto", "bg-texto", "#2B2124"],
-  ["Texto suave", "bg-texto-suave", "#6B5F60"],
+  ["Fondo", "bg-fondo", "#FFFFFF"],
+  ["Borde", "bg-borde", "#ECE3D3"],
+  ["Texto", "bg-texto", "#2B1418"],
+  ["Texto suave", "bg-texto-suave", "#6E4A50"],
   ["Vino", "bg-vino", "#7B1622"],
   ["Vino oscuro", "bg-vino-oscuro", "#5A0F18"],
-  ["Vino suave", "bg-vino-suave", "#F4E4E4"],
+  ["Vino suave", "bg-vino-suave", "#F6E8E9"],
   ["Dorado línea", "bg-dorado-linea", "#B8914A"],
   ["Dorado texto", "bg-dorado", "#87672C"],
-  ["Hecho", "bg-hecho", "#2F5D50"],
-  ["Hecho suave", "bg-hecho-suave", "#E4EFEA"],
+  ["Dorado suave", "bg-dorado-suave", "#F6EFE2"],
 ] as const;
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {

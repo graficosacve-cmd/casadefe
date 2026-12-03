@@ -59,8 +59,8 @@ type TonoEtiqueta = "vino" | "dorado" | "hecho" | "neutro";
 
 const estilosEtiqueta: Record<TonoEtiqueta, string> = {
   vino: "bg-vino-suave text-vino",
-  dorado: "bg-historia-suave text-historia", // texto más oscuro para que se lea bien
-  hecho: "bg-hecho-suave text-hecho",
+  dorado: "bg-dorado-suave text-carrusel", // dorado oscuro para que se lea bien
+  hecho: "bg-hecho-suave text-carrusel",
   neutro: "bg-borde/60 text-texto-suave",
 };
 
@@ -78,8 +78,8 @@ export function Etiqueta({ tono = "vino", children }: { tono?: TonoEtiqueta; chi
 }
 
 const estilosFormato: Record<Formato, string> = {
-  reel: "bg-reel-suave text-reel",
-  historia: "bg-historia-suave text-historia",
+  reel: "bg-reel text-white",
+  historia: "bg-historia text-white",
   post: "bg-post-suave text-post",
   carrusel: "bg-carrusel-suave text-carrusel",
 };
