@@ -120,6 +120,7 @@ Crea un script de datos de prueba: iglesia "Casa de Fe", un líder (PIN 1111), t
   - Fondo y tarjetas #FFFFFF · Bordes #ECE3D3 · Texto #2B1418 · Texto suave #6E4A50
   - Vino #7B1622 / #5A0F18 / suave #F6E8E9 · Dorado #87672C / líneas #B8914A / suave #F6EFE2
   - Excepción: VERDE (#2F5D50 / #E4EFEA) = completado/aprobado y ROJO (#B3261E / #FBEAE8) = no completado/cambios pedidos, SOLO como detalles pequeños (etiquetas, puntos, texto de estado, botón "Hecho" suave). Formatos: Reel vino lleno, Historia dorado lleno, Post vino suave, Carrusel dorado suave.
+- ENTRAR: NO se muestra la lista de nombres. Cada persona ESCRIBE su nombre; desde 2 letras el servidor sugiere hasta 5 coincidencias (sin tildes ni mayúsculas) y la persona toca la suya. Luego escribe el PIN con el teclado numérico.
 - La entrada con nombre + PIN es propia (no se usa Supabase Auth). El teléfono nunca habla directo con Supabase: todo pasa por el servidor, que revisa permisos.
 
 ## Referencia adicional

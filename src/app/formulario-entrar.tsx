@@ -1,15 +1,13 @@
 "use client";
-// Pantalla "Entrar": 1) elegir tu nombre  2) escribir tu PIN de 4 números.
-import {
-  useEffect,
-  useMemo,
-  useState,
-  useTransition,
-  type ReactNode,
-} from "react";
+// Pantalla "Entrar": 1) escribir tu nombre (con sugerencias)  2) escribir tu PIN de 4 números.
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import Image from "next/image";
 import { ChevronLeft, Delete, Lock, Search } from "lucide-react";
-import { entrar, type ResultadoEntrar } from "@/app/acciones-entrar";
+import {
+  buscarNombres,
+  entrar,
+  type ResultadoEntrar,
+} from "@/app/acciones-entrar";
 
 type Persona = { id: string; nombre: string };
 
@@ -34,26 +32,46 @@ function mensajeDeError(r: ResultadoEntrar): string {
 }
 
 export function FormularioEntrar({
-  personas,
   encabezado,
   pie,
 }: {
-  personas: Persona[];
   encabezado: ReactNode; // logo, título y "Bienvenido" (solo en el paso 1)
   pie: ReactNode; // ayuda para instalar (solo en el paso 1)
 }) {
   const [elegida, setElegida] = useState<Persona | null>(null);
-  const [busqueda, setBusqueda] = useState("");
+  const [texto, setTexto] = useState("");
+  const [sugerencias, setSugerencias] = useState<Persona[]>([]);
+  const [buscando, setBuscando] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, iniciarEnvio] = useTransition();
 
-  const filtradas = useMemo(() => {
-    const q = busqueda.trim().toLocaleLowerCase("es");
-    return q
-      ? personas.filter((p) => p.nombre.toLocaleLowerCase("es").includes(q))
-      : personas;
-  }, [busqueda, personas]);
+  // Mientras la persona escribe, le pedimos al servidor los nombres que coinciden.
+  // La lista completa del equipo nunca llega al teléfono.
+  useEffect(() => {
+    const q = texto.trim();
+    if (q.length < 2) return;
+    let vigente = true;
+    const espera = setTimeout(async () => {
+      const r = await buscarNombres(q);
+      if (vigente) {
+        setSugerencias(r);
+        setBuscando(false);
+      }
+    }, 200);
+    return () => {
+      vigente = false;
+      clearTimeout(espera);
+    };
+  }, [texto]);
+
+  const mostrarSugerencias = texto.trim().length >= 2 && !buscando;
+
+  function elegir(p: Persona) {
+    setElegida(p);
+    setError(null);
+    setPin("");
+  }
 
   // Al completar 4 números, se intenta entrar automáticamente.
   useEffect(() => {
@@ -90,56 +108,81 @@ export function FormularioEntrar({
     return () => window.removeEventListener("keydown", alTeclear);
   });
 
-  /* ---------- Paso 1: elegir el nombre ---------- */
+  /* ---------- Paso 1: escribir el nombre ---------- */
   if (!elegida) {
     return (
       <div className="flex w-full flex-col items-center gap-5">
         {encabezado}
-        <div className="w-full space-y-3">
-          <p className="text-center text-sm font-medium text-texto-suave">
-            Toca tu nombre para entrar
-          </p>
-          {personas.length > 8 && (
-            <label className="flex min-h-11 items-center gap-2 rounded-boton border border-borde bg-tarjeta px-3">
-              <Search
-                size={18}
-                strokeWidth={1.75}
-                className="text-texto-suave"
-                aria-hidden
-              />
-              <input
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar tu nombre"
-                className="h-11 flex-1 bg-transparent text-[15px] outline-none placeholder:text-texto-suave/70"
-                aria-label="Buscar tu nombre"
-              />
-            </label>
+        <div className="w-full space-y-3 text-left">
+          <label
+            htmlFor="nombre"
+            className="block text-center text-sm font-medium text-texto-suave"
+          >
+            Escribe tu nombre
+          </label>
+          <div className="flex min-h-12 items-center gap-2 rounded-boton border border-borde bg-tarjeta px-3 shadow-suave focus-within:border-dorado-linea">
+            <Search
+              size={18}
+              strokeWidth={1.75}
+              className="text-texto-suave"
+              aria-hidden
+            />
+            <input
+              id="nombre"
+              value={texto}
+              onChange={(e) => {
+                setTexto(e.target.value);
+                setBuscando(e.target.value.trim().length >= 2);
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  mostrarSugerencias &&
+                  sugerencias.length === 1
+                )
+                  elegir(sugerencias[0]);
+              }}
+              placeholder="Ej. María"
+              autoComplete="off"
+              autoCapitalize="words"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              className="h-12 flex-1 bg-transparent text-base outline-none placeholder:text-texto-suave/60"
+            />
+          </div>
+
+          {mostrarSugerencias && sugerencias.length > 0 && (
+            <ul
+              className="divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-tarjeta shadow-suave"
+              aria-label="Nombres que coinciden"
+            >
+              {sugerencias.map((p) => (
+                <li key={p.id}>
+                  <button
+                    onClick={() => elegir(p)}
+                    className="flex min-h-13 w-full items-center gap-3 px-4 text-left text-[15px] font-medium active:bg-vino-suave"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-vino-suave font-titulo text-lg font-semibold text-vino">
+                      {p.nombre.charAt(0)}
+                    </span>
+                    {p.nombre}
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
-          <ul className="divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-tarjeta shadow-suave">
-            {filtradas.map((p) => (
-              <li key={p.id}>
-                <button
-                  onClick={() => {
-                    setElegida(p);
-                    setError(null);
-                    setPin("");
-                  }}
-                  className="flex min-h-13 w-full items-center gap-3 px-4 text-left text-[15px] font-medium active:bg-vino-suave"
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-vino-suave font-titulo text-lg font-semibold text-vino">
-                    {p.nombre.charAt(0)}
-                  </span>
-                  {p.nombre}
-                </button>
-              </li>
-            ))}
-            {filtradas.length === 0 && (
-              <li className="px-4 py-4 text-center text-sm text-texto-suave">
-                No hay nadie con ese nombre.
-              </li>
-            )}
-          </ul>
+          {mostrarSugerencias && sugerencias.length === 0 && (
+            <p className="text-center text-sm text-texto-suave">
+              No encontramos ese nombre. Revisa cómo lo escribiste o habla con
+              tu líder.
+            </p>
+          )}
+          {texto.trim().length < 2 && (
+            <p className="text-center text-xs text-texto-suave">
+              Cuando aparezca tu nombre, tócalo.
+            </p>
+          )}
         </div>
         <div className="mt-2 w-full">{pie}</div>
       </div>

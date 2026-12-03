@@ -75,8 +75,11 @@ h3 {
   line-height: 1.15;
 }
 
-/* Contorno visible al navegar con teclado (accesibilidad) */
-:focus-visible {
-  outline: 2px solid var(--color-dorado-linea);
-  outline-offset: 2px;
+/* Contorno visible al navegar con teclado (accesibilidad).
+   Va en "base" para que un campo pueda reemplazarlo por su propio borde. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-dorado-linea);
+    outline-offset: 2px;
+  }
 }
