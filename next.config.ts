@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   // Tailwind (el sistema de estilos) se procesa aquí.
   turbopack: {
     rules: {
