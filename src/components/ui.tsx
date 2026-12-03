@@ -46,9 +46,20 @@ export function Boton({
 
 /* ---------- Tarjeta ---------- */
 
-export function Tarjeta({ className, children }: { className?: string; children: ReactNode }) {
+export function Tarjeta({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className={unir("rounded-tarjeta border border-borde bg-tarjeta p-4 shadow-suave", className)}>
+    <div
+      className={unir(
+        "rounded-tarjeta border border-borde bg-tarjeta p-4 shadow-suave",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -66,7 +77,13 @@ const estilosEtiqueta: Record<TonoEtiqueta, string> = {
   neutro: "bg-borde/60 text-texto-suave",
 };
 
-export function Etiqueta({ tono = "vino", children }: { tono?: TonoEtiqueta; children: ReactNode }) {
+export function Etiqueta({
+  tono = "vino",
+  children,
+}: {
+  tono?: TonoEtiqueta;
+  children: ReactNode;
+}) {
   return (
     <span
       className={unir(
@@ -104,7 +121,10 @@ export function EtiquetaFormato({ formato }: { formato: Formato }) {
 export function PuntoEstado({ completado }: { completado: boolean }) {
   return (
     <span
-      className={unir("inline-block size-2 rounded-full", completado ? "bg-hecho" : "bg-pendiente")}
+      className={unir(
+        "inline-block size-2 rounded-full",
+        completado ? "bg-hecho" : "bg-pendiente",
+      )}
       aria-label={completado ? "Completado" : "No completado"}
       role="img"
     />
@@ -126,15 +146,36 @@ export function LineaDorada({ className }: { className?: string }) {
 
 /* ---------- Saludo en letra manuscrita ---------- */
 
-export function Saludo({ children, className }: { children: ReactNode; className?: string }) {
+export function Saludo({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <p className={unir("font-manuscrita text-4xl leading-none text-dorado", className)}>{children}</p>
+    <p
+      className={unir(
+        "font-manuscrita text-4xl leading-none text-dorado",
+        className,
+      )}
+    >
+      {children}
+    </p>
   );
 }
 
 /* ---------- Barra de avance ("5 de 7") ---------- */
 
-export function BarraAvance({ hechas, total, titulo }: { hechas: number; total: number; titulo: string }) {
+export function BarraAvance({
+  hechas,
+  total,
+  titulo,
+}: {
+  hechas: number;
+  total: number;
+  titulo: string;
+}) {
   const porcentaje = total === 0 ? 0 : Math.round((hechas / total) * 100);
   return (
     <div>
@@ -152,7 +193,10 @@ export function BarraAvance({ hechas, total, titulo }: { hechas: number; total: 
         aria-valuemax={total}
         aria-label={titulo}
       >
-        <div className="h-full rounded-full bg-vino" style={{ width: `${porcentaje}%` }} />
+        <div
+          className="h-full rounded-full bg-vino"
+          style={{ width: `${porcentaje}%` }}
+        />
       </div>
     </div>
   );

@@ -8,14 +8,19 @@ import { Boton } from "@/components/ui";
 export function RegistrarServiceWorker() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .catch(() => {});
     }
   }, []);
   return null;
 }
 
 // Evento que Chrome/Android manda cuando la app se puede instalar.
-type EventoInstalar = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+type EventoInstalar = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: string }>;
+};
 
 const CLAVE_OCULTO = "ayuda-instalar-oculta";
 
@@ -30,7 +35,9 @@ function leerOculto() {
 /* Tarjeta de ayuda: explica cómo instalar la app según el teléfono. */
 export function AyudaInstalar() {
   const [tipo, setTipo] = useState<"iphone" | "android" | null>(null);
-  const [eventoInstalar, setEventoInstalar] = useState<EventoInstalar | null>(null);
+  const [eventoInstalar, setEventoInstalar] = useState<EventoInstalar | null>(
+    null,
+  );
 
   useEffect(() => {
     const yaInstalada =
@@ -49,7 +56,8 @@ export function AyudaInstalar() {
       setTipo("android");
     };
     window.addEventListener("beforeinstallprompt", alPoderInstalar);
-    return () => window.removeEventListener("beforeinstallprompt", alPoderInstalar);
+    return () =>
+      window.removeEventListener("beforeinstallprompt", alPoderInstalar);
   }, []);
 
   function ocultar() {
@@ -78,7 +86,9 @@ export function AyudaInstalar() {
       >
         <X size={18} strokeWidth={1.75} />
       </button>
-      <p className="pr-8 font-titulo text-xl font-semibold text-vino">Instala la app</p>
+      <p className="pr-8 font-titulo text-xl font-semibold text-vino">
+        Instala la app
+      </p>
       <p className="mt-1 text-sm text-texto-suave">
         Así se abre en pantalla completa y te llegan los avisos de tus tareas.
       </p>
@@ -95,14 +105,24 @@ export function AyudaInstalar() {
             <span className="font-semibold text-dorado">2.</span>
             <span>
               Toca <b>Compartir</b>{" "}
-              <Share size={17} strokeWidth={1.75} className="inline align-[-3px] text-vino" aria-hidden />
+              <Share
+                size={17}
+                strokeWidth={1.75}
+                className="inline align-[-3px] text-vino"
+                aria-hidden
+              />
             </span>
           </li>
           <li className="flex items-start gap-2">
             <span className="font-semibold text-dorado">3.</span>
             <span>
               Elige <b>Añadir a pantalla de inicio</b>{" "}
-              <PlusSquare size={17} strokeWidth={1.75} className="inline align-[-3px] text-vino" aria-hidden />
+              <PlusSquare
+                size={17}
+                strokeWidth={1.75}
+                className="inline align-[-3px] text-vino"
+                aria-hidden
+              />
             </span>
           </li>
         </ol>
