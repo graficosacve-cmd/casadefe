@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LineaDorada, Saludo } from "@/components/ui";
+import { AyudaInstalar } from "@/components/pwa";
 
 // Página temporal: en la parte 5 se convierte en la pantalla "Entrar".
 export default function Inicio() {
@@ -12,6 +13,9 @@ export default function Inicio() {
       </p>
       <LineaDorada className="w-40" />
       <Saludo className="text-5xl">Bienvenido</Saludo>
+      <div className="w-full max-w-sm">
+        <AyudaInstalar />
+      </div>
       <Link href="/muestra" className="text-sm font-semibold text-vino underline underline-offset-4">
         Ver muestra del estilo visual
       </Link>
