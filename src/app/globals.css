@@ -30,9 +30,12 @@
   --color-dorado-claro: #9c7633;
   --color-dorado-suave: #f6efe2;
 
-  /* "Hecho" y "aprobado" ahora son dorados (antes verde) */
-  --color-hecho: #87672c;
-  --color-hecho-suave: #f6efe2;
+  /* Colores de ESTADO: solo para detalles pequeños (etiquetas, puntos, íconos).
+     Verde = completado / aprobado. Rojo = no completado / cambios pedidos. */
+  --color-hecho: #2f5d50;
+  --color-hecho-suave: #e4efea;
+  --color-pendiente: #b3261e;
+  --color-pendiente-suave: #fbeae8;
 
   /* Formatos: se distinguen con vino/dorado, lleno o suave */
   --color-reel: #7b1622; /* vino lleno */

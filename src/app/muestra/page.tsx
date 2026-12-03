@@ -2,7 +2,7 @@
 // se quitará antes de publicar la app.
 import Image from "next/image";
 import { Bell, Camera, Check, ChevronRight, Clock, Link2, MessageCircle, Upload } from "lucide-react";
-import { Boton, BarraAvance, Etiqueta, EtiquetaFormato, LineaDorada, Saludo, Tarjeta } from "@/components/ui";
+import { Boton, BarraAvance, PuntoEstado, Etiqueta, EtiquetaFormato, LineaDorada, Saludo, Tarjeta } from "@/components/ui";
 import { FORMATOS, type Formato } from "@/lib/formatos";
 
 const colores = [
@@ -16,6 +16,8 @@ const colores = [
   ["Dorado línea", "bg-dorado-linea", "#B8914A"],
   ["Dorado texto", "bg-dorado", "#87672C"],
   ["Dorado suave", "bg-dorado-suave", "#F6EFE2"],
+  ["Completado", "bg-hecho", "#2F5D50"],
+  ["No completado", "bg-pendiente", "#B3261E"],
 ] as const;
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
@@ -88,8 +90,8 @@ export default function Muestra() {
           <Etiqueta tono="vino">Líder</Etiqueta>
           <Etiqueta tono="hecho">Aprobado</Etiqueta>
           <Etiqueta tono="dorado">En revisión</Etiqueta>
-          <Etiqueta tono="vino">Cambios pedidos</Etiqueta>
-          <Etiqueta tono="neutro">Pendiente</Etiqueta>
+          <Etiqueta tono="pendiente">Cambios pedidos</Etiqueta>
+          <Etiqueta tono="pendiente">Pendiente</Etiqueta>
         </div>
       </Seccion>
 
@@ -145,6 +147,23 @@ export default function Muestra() {
             </Boton>
           </Tarjeta>
         </div>
+      </Seccion>
+
+      <Seccion titulo="Cómo va el equipo">
+        <Tarjeta className="divide-y divide-borde p-0">
+          {[
+            ["María", "Cambiar la pantalla", true],
+            ["Pedro", "Tomar fotos", false],
+            ["Lucía", "Post del culto", true],
+          ].map(([persona, tarea, ok]) => (
+            <div key={String(persona)} className="flex items-center gap-3 px-4 py-3 text-sm">
+              <PuntoEstado completado={Boolean(ok)} />
+              <span className="font-semibold">{persona}</span>
+              <span className="flex-1 text-texto-suave">{tarea}</span>
+              <span className={ok ? "text-hecho" : "text-pendiente"}>{ok ? "Hecha" : "Pendiente"}</span>
+            </div>
+          ))}
+        </Tarjeta>
       </Seccion>
 
       <Seccion titulo="Avance del culto">

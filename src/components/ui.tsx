@@ -14,7 +14,8 @@ type VarianteBoton = "principal" | "secundario" | "hecho" | "suave";
 const estilosBoton: Record<VarianteBoton, string> = {
   principal: "bg-vino text-white hover:bg-vino-oscuro active:bg-vino-oscuro",
   secundario: "bg-tarjeta text-vino border border-vino/40 hover:bg-vino-suave",
-  hecho: "bg-hecho text-white",
+  // Completado: detalle verde suave, no un bloque de color fuerte
+  hecho: "bg-hecho-suave text-hecho border border-hecho/30",
   suave: "bg-transparent text-texto-suave hover:bg-borde/50",
 };
 
@@ -55,12 +56,13 @@ export function Tarjeta({ className, children }: { className?: string; children:
 
 /* ---------- Etiqueta ---------- */
 
-type TonoEtiqueta = "vino" | "dorado" | "hecho" | "neutro";
+type TonoEtiqueta = "vino" | "dorado" | "hecho" | "pendiente" | "neutro";
 
 const estilosEtiqueta: Record<TonoEtiqueta, string> = {
   vino: "bg-vino-suave text-vino",
   dorado: "bg-dorado-suave text-carrusel", // dorado oscuro para que se lea bien
-  hecho: "bg-hecho-suave text-carrusel",
+  hecho: "bg-hecho-suave text-hecho",
+  pendiente: "bg-pendiente-suave text-pendiente",
   neutro: "bg-borde/60 text-texto-suave",
 };
 
@@ -94,6 +96,18 @@ export function EtiquetaFormato({ formato }: { formato: Formato }) {
     >
       {FORMATOS[formato].nombre}
     </span>
+  );
+}
+
+/* ---------- Punto de estado (verde = completado, rojo = no completado) ---------- */
+
+export function PuntoEstado({ completado }: { completado: boolean }) {
+  return (
+    <span
+      className={unir("inline-block size-2 rounded-full", completado ? "bg-hecho" : "bg-pendiente")}
+      aria-label={completado ? "Completado" : "No completado"}
+      role="img"
+    />
   );
 }
 
