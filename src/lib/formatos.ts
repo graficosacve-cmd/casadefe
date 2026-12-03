@@ -28,6 +28,7 @@ export const FORMATOS: Record<
     nombre: "Carrusel",
     medida: "1080×1350",
     proporcion: "4:5",
-    consejo: "Varias láminas en orden. Portada con gancho, cierre con invitación.",
+    consejo:
+      "Varias láminas en orden. Portada con gancho, cierre con invitación.",
   },
 };

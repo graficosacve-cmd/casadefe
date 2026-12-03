@@ -201,3 +201,50 @@ export function BarraAvance({
     </div>
   );
 }
+
+/* ---------- Campos de formulario ---------- */
+
+export const claseCampo =
+  "min-h-12 w-full rounded-boton border border-borde bg-tarjeta px-3 text-base text-texto shadow-suave outline-none placeholder:text-texto-suave/60 focus:border-dorado-linea";
+
+export function Campo({
+  etiqueta,
+  ayuda,
+  children,
+}: {
+  etiqueta: string;
+  ayuda?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="block text-sm font-semibold">{etiqueta}</span>
+      {children}
+      {ayuda && <span className="block text-xs text-texto-suave">{ayuda}</span>}
+    </label>
+  );
+}
+
+/* ---------- Mensaje de resultado (error o éxito) ---------- */
+
+export function Aviso({
+  tipo,
+  children,
+}: {
+  tipo: "error" | "ok";
+  children: ReactNode;
+}) {
+  return (
+    <p
+      role={tipo === "error" ? "alert" : "status"}
+      className={unir(
+        "rounded-boton px-3 py-2.5 text-sm",
+        tipo === "error"
+          ? "bg-pendiente-suave text-pendiente"
+          : "bg-hecho-suave text-hecho",
+      )}
+    >
+      {children}
+    </p>
+  );
+}

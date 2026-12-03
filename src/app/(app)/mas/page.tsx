@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { CalendarPlus, ChevronRight, LogOut, Users } from "lucide-react";
 import { exigirUsuario } from "@/lib/sesion";
 import { salir } from "@/app/acciones-entrar";
@@ -40,19 +41,18 @@ export default async function Mas() {
           </h2>
           <Tarjeta className="divide-y divide-borde p-0">
             <FilaMenu
+              href="/mas/equipo"
               icono={<Users size={20} strokeWidth={1.6} />}
               titulo="Equipo"
               detalle="Agregar personas, rol, PIN y desactivar"
             />
             <FilaMenu
+              href="/mas/cultos"
               icono={<CalendarPlus size={20} strokeWidth={1.6} />}
               titulo="Cultos"
               detalle="Crear culto con fecha y título"
             />
           </Tarjeta>
-          <p className="px-1 text-xs text-texto-suave">
-            Equipo y Cultos se activan en la parte 7.
-          </p>
         </section>
       )}
 
@@ -72,18 +72,20 @@ export default async function Mas() {
 }
 
 function FilaMenu({
+  href,
   icono,
   titulo,
   detalle,
 }: {
+  href: string;
   icono: React.ReactNode;
   titulo: string;
   detalle: string;
 }) {
   return (
-    <div
-      className="flex min-h-15 items-center gap-3 px-4 py-3 opacity-60"
-      aria-disabled
+    <Link
+      href={href}
+      className="flex min-h-15 items-center gap-3 px-4 py-3 active:bg-vino-suave"
     >
       <span className="text-vino">{icono}</span>
       <span className="flex-1">
@@ -96,6 +98,6 @@ function FilaMenu({
         className="text-dorado-linea"
         aria-hidden
       />
-    </div>
+    </Link>
   );
 }

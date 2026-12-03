@@ -22,7 +22,8 @@ export type Usuario = {
 
 function secreto() {
   const s = process.env.SESION_SECRETO;
-  if (!s || s.length < 32) throw new Error("Falta SESION_SECRETO (mínimo 32 caracteres).");
+  if (!s || s.length < 32)
+    throw new Error("Falta SESION_SECRETO (mínimo 32 caracteres).");
   return new TextEncoder().encode(s);
 }
 
@@ -54,7 +55,9 @@ export async function usuarioActual(): Promise<Usuario | null> {
 
   let usuarioId: string | undefined;
   try {
-    const { payload } = await jwtVerify(token, secreto(), { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, secreto(), {
+      algorithms: ["HS256"],
+    });
     usuarioId = payload.sub;
   } catch {
     return null; // cookie vencida o alterada
@@ -68,7 +71,13 @@ export async function usuarioActual(): Promise<Usuario | null> {
     .maybeSingle();
   if (!data || !data.activo) return null; // si el líder la desactivó, ya no entra
 
-  return { id: data.id, iglesia_id: data.iglesia_id, nombre: data.nombre, rol: data.rol, area: data.area };
+  return {
+    id: data.id,
+    iglesia_id: data.iglesia_id,
+    nombre: data.nombre,
+    rol: data.rol,
+    area: data.area,
+  };
 }
 
 /** Para páginas que requieren haber entrado. Si no, vuelve a "Entrar". */
