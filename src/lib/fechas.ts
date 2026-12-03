@@ -1,7 +1,7 @@
 // Fechas en español. Los cultos guardan solo el día ("2026-12-06").
 
 // Zona horaria de la iglesia, para saber qué día es "hoy".
-export const ZONA_HORARIA = process.env.ZONA_HORARIA || "America/New_York";
+export const ZONA_HORARIA = process.env.ZONA_HORARIA || "America/Caracas";
 
 /** "Domingo 6 de diciembre" */
 export function fechaLarga(fecha: string) {
