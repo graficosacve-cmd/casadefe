@@ -205,3 +205,26 @@ export async function entregasDe(tareaId: string): Promise<Entrega[]> {
     };
   });
 }
+
+/** Para el líder: tareas de redes esperando aprobación, con su última versión. */
+export async function porAprobar(iglesiaId: string) {
+  const { data, error } = await db()
+    .from("tareas")
+    .select(CAMPOS)
+    .eq("iglesia_id", iglesiaId)
+    .eq("estado", "en_revision");
+  if (error)
+    throw new Error(`No se pudieron leer los diseños: ${error.message}`);
+
+  const tareas = (data as unknown as Fila[]).map((f) => convertir(f, ""));
+  const conEntrega = await Promise.all(
+    tareas.map(async (t) => {
+      const entregas = await entregasDe(t.id);
+      return { tarea: t, ultima: entregas[0], anterior: entregas[1] ?? null };
+    }),
+  );
+  // Primero lo que lleva más tiempo esperando
+  return conEntrega
+    .filter((x) => x.ultima)
+    .sort((a, b) => a.ultima.creada_en.localeCompare(b.ultima.creada_en));
+}
