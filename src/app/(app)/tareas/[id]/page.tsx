@@ -119,7 +119,7 @@ export default async function DetalleTarea({
 
       <LineaDorada />
 
-      {!terminada && (
+      {!terminada && t.estado !== "en_revision" && (
         <p className="text-sm">
           <span className="font-semibold text-dorado">
             Para terminarla debe:{" "}
