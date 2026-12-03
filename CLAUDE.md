@@ -101,9 +101,15 @@ Detalles: bordes redondeados de 14–16 px, sombras muy suaves, líneas doradas 
 Logo: /public/logo.png (si no está, deja un espacio reservado y avísame).
 
 # 8. BASE DE DATOS (punto de partida)
-iglesias; usuarios (iglesia_id, nombre, rol, area, pin_hash, activo,
+iglesias; usuarios (iglesia_id, nombre, rol, area, pin_hash, activo, intentos_fallidos, bloqueado_hasta); cultos (iglesia_id, fecha, titulo); tareas (iglesia_id, culto_id, categoria servicio|redes, tipo, formato, titulo, nota, momento antes|despues, para_todos, estado, creada_por, completada_por, completada_en); tarea_asignados (tarea_id, usuario_id); entregas (tarea_id, usuario_id, version, imagenes[], enlace, caption, notas_texto, creada_en); revisiones (entrega_id, revisor_id, decision, comentario, creada_en); suscripciones_push (usuario_id, endpoint, claves).
+Crea un script de datos de prueba: iglesia "Casa de Fe", un líder (PIN 1111), tres miembros (PIN 2222, 3333, 4444), un culto el próximo domingo y algunas tareas de ejemplo.
 
-<!-- NOTA: el mensaje original llegó cortado aquí. Falta el resto de la sección 8 (y cualquier sección posterior). Angel debe completarlo. -->
+# 9. LA ETAPA 1 ESTÁ LISTA CUANDO
+- Puedo instalar la app en iPhone y Android desde el navegador.
+- Un miembro entra con nombre y PIN, ve sus tareas y las del equipo, y completa cada tipo de tarea como dice la sección 5.
+- Un líder crea un culto, asigna tareas, recibe diseños, los aprueba o pide cambios, y ve el avance.
+- Llegan los avisos al teléfono.
+- Está publicada en Vercel, con un README en español que explica cómo publicar cambios y cómo agregar personas.
 
 ---
 
