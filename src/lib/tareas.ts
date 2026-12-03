@@ -63,7 +63,8 @@ export function paraTerminar(
   tipo: TipoServicio | null,
   formato: Formato | null,
 ) {
-  if (categoria === "servicio" && tipo) return TIPOS_SERVICIO[tipo].paraTerminar;
+  if (categoria === "servicio" && tipo)
+    return TIPOS_SERVICIO[tipo].paraTerminar;
   if (formato === "reel")
     return "pegar el enlace del video y escribir el caption. Luego queda «En revisión».";
   if (formato === "carrusel")
@@ -102,7 +103,11 @@ export function textoAvisoNuevaTarea(t: {
       : t.tipo
         ? TIPOS_SERVICIO[t.tipo].frase
         : "una tarea";
-  if (t.titulo) frase += ` («${t.titulo}»)`;
+  if (t.titulo)
+    frase =
+      t.tipo === "otra" && t.categoria === "servicio"
+        ? `«${t.titulo}»`
+        : `${frase} («${t.titulo}»)`;
   return `Tienes una tarea nueva: te toca ${frase} ${MOMENTOS[t.momento].enFrase} del ${fechaLarga(t.fechaCulto).toLowerCase()}.`;
 }
 

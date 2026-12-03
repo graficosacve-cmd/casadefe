@@ -4,9 +4,22 @@ import { revalidatePath } from "next/cache";
 import { exigirLider } from "@/lib/sesion";
 import { db } from "@/lib/supabase";
 import { FORMATOS, type Formato } from "@/lib/formatos";
-import { TIPOS_SERVICIO, type TipoServicio } from "@/lib/tareas";
+import {
+  TIPOS_SERVICIO,
+  textoAvisoNuevaTarea,
+  type TipoServicio,
+} from "@/lib/tareas";
+import { after } from "next/server";
+import { avisar, todosDe } from "@/lib/avisos";
+import { enlaceWhatsApp, urlApp } from "@/lib/url";
 
-export type EstadoAsignar = { error?: string; ok?: string; clave?: number } | null;
+export type EstadoAsignar = {
+  error?: string;
+  ok?: string;
+  clave?: number;
+  /** Enlace para avisar también por WhatsApp */
+  whatsapp?: string;
+} | null;
 
 const esUuid = (v: unknown): v is string =>
   typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
@@ -36,7 +49,9 @@ export async function asignarTarea(
       return { error: "Elige qué tarea es." };
     tipo = t as TipoServicio;
     if (tipo === "otra" && titulo.length < 3)
-      return { error: "Para «Otra», escribe un título que diga qué hay que hacer." };
+      return {
+        error: "Para «Otra», escribe un título que diga qué hay que hacer.",
+      };
   } else if (categoria === "redes") {
     const f = form.get("formato");
     if (typeof f !== "string" || !(f in FORMATOS))
@@ -54,7 +69,7 @@ export async function asignarTarea(
   if (!esUuid(cultoId)) return { error: "Elige el culto." };
   const { data: culto } = await db()
     .from("cultos")
-    .select("id")
+    .select("id, fecha")
     .eq("id", cultoId)
     .eq("iglesia_id", yo.iglesia_id)
     .maybeSingle();
@@ -72,7 +87,9 @@ export async function asignarTarea(
       .eq("activo", true)
       .in("id", asignados as string[]);
     if (!personas || personas.length !== asignados.length)
-      return { error: "Alguna persona elegida ya no está activa. Recarga la página." };
+      return {
+        error: "Alguna persona elegida ya no está activa. Recarga la página.",
+      };
     nombres = personas.map((p) => p.nombre);
   }
 
@@ -116,11 +133,40 @@ export async function asignarTarea(
     }
   }
 
+  // Aviso al teléfono de cada persona (después de responder, para no hacer esperar).
+  const mensaje = textoAvisoNuevaTarea({
+    categoria,
+    tipo: categoria === "servicio" ? (tipo as TipoServicio) : null,
+    formato,
+    titulo,
+    momento,
+    fechaCulto: culto.fecha,
+  });
+  const ruta = `/tareas/${tarea.id}`;
+  after(async () => {
+    const para = paraTodos
+      ? await todosDe(yo.iglesia_id, yo.id)
+      : (asignados as string[]);
+    await avisar(para, {
+      titulo: "Casa de Fe · Tarea nueva",
+      cuerpo: mensaje,
+      url: ruta,
+    });
+  });
+
   revalidatePath("/", "layout");
   const quien = paraTodos ? "todo el equipo" : unirNombres(nombres);
-  return { ok: `Tarea asignada a ${quien}.`, clave: Date.now() };
+  return {
+    ok: `Tarea asignada a ${quien}.`,
+    clave: Date.now(),
+    whatsapp: enlaceWhatsApp(
+      `${mensaje}\n\nÁbrela en la app: ${await urlApp()}${ruta}`,
+    ),
+  };
 }
 
 function unirNombres(n: string[]) {
-  return n.length <= 1 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} y ${n.at(-1)}`;
+  return n.length <= 1
+    ? (n[0] ?? "")
+    : `${n.slice(0, -1).join(", ")} y ${n.at(-1)}`;
 }

@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarPlus, ChevronRight, LogOut, Users } from "lucide-react";
+import { Bell, CalendarPlus, ChevronRight, Users } from "lucide-react";
 import { exigirUsuario } from "@/lib/sesion";
 import { salir } from "@/app/acciones-entrar";
-import { Boton, Etiqueta, LineaDorada, Tarjeta } from "@/components/ui";
+import { Etiqueta, LineaDorada, Tarjeta } from "@/components/ui";
+import { BotonSalir, PanelAvisos } from "@/components/avisos";
 
 export default async function Mas() {
   const yo = await exigirUsuario();
@@ -33,6 +34,16 @@ export default async function Mas() {
         </div>
       </Tarjeta>
 
+      {/* Avisos en este teléfono */}
+      <section className="space-y-2">
+        <h2 className="flex items-center gap-1.5 px-1 text-xs font-semibold uppercase tracking-[0.15em] text-dorado">
+          <Bell size={14} strokeWidth={1.75} /> Avisos
+        </h2>
+        <Tarjeta>
+          <PanelAvisos />
+        </Tarjeta>
+      </section>
+
       {/* Solo líderes */}
       {esLider && (
         <section className="space-y-2">
@@ -56,11 +67,7 @@ export default async function Mas() {
         </section>
       )}
 
-      <form action={salir}>
-        <Boton variante="secundario" anchoCompleto type="submit">
-          <LogOut size={18} strokeWidth={1.75} /> Cerrar sesión
-        </Boton>
-      </form>
+      <BotonSalir salir={salir} />
 
       <LineaDorada />
       <div className="flex items-center justify-center gap-2 pb-4 text-xs text-texto-suave">

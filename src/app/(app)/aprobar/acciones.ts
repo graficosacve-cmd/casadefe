@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirLider } from "@/lib/sesion";
 import { db } from "@/lib/supabase";
+import { after } from "next/server";
+import { avisar } from "@/lib/avisos";
+import { nombreTarea } from "@/lib/tareas";
 
 export type EstadoRevision = { error?: string } | null;
 
@@ -34,7 +37,7 @@ export async function revisarDiseno(
   // La tarea debe ser de mi iglesia y estar esperando revisión
   const { data: tarea } = await db()
     .from("tareas")
-    .select("id, estado")
+    .select("id, estado, titulo, tipo, formato")
     .eq("id", tareaId)
     .eq("iglesia_id", yo.iglesia_id)
     .maybeSingle();
@@ -99,6 +102,21 @@ export async function revisarDiseno(
       .eq("id", tareaId);
     console.error("revisarDiseno (revisión):", e2.message);
     return { error: "No se pudo guardar. Intenta de nuevo." };
+  }
+
+  const autor = ultima.usuario_id;
+  if (autor && autor !== yo.id) {
+    const nombre = nombreTarea(tarea);
+    after(() =>
+      avisar([autor], {
+        titulo: "Casa de Fe",
+        cuerpo:
+          decision === "aprobada"
+            ? `Tu diseño fue aprobado: ${nombre}.`
+            : `El líder pidió cambios en tu diseño: ${nombre}.`,
+        url: `/tareas/${tareaId}`,
+      }),
+    );
   }
 
   revalidatePath("/", "layout");

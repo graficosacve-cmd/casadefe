@@ -6,7 +6,12 @@ export const ZONA_HORARIA = process.env.ZONA_HORARIA || "America/Caracas";
 /** "Domingo 6 de diciembre" */
 export function fechaLarga(fecha: string) {
   const t = new Date(`${fecha}T12:00:00Z`)
-    .toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+    .toLocaleDateString("es", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    })
     .replace(",", "");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }

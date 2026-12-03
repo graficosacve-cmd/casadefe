@@ -6,6 +6,7 @@ import { fechaLarga, haceMenosDe } from "@/lib/fechas";
 import { estaTerminada, necesitaAccion } from "@/lib/tareas";
 import { LineaDorada, Saludo, Tarjeta } from "@/components/ui";
 import { TarjetaTarea } from "@/components/tarjeta-tarea";
+import { InvitacionAvisos } from "@/components/avisos";
 
 import { InicioLider } from "./inicio-lider";
 
@@ -47,6 +48,8 @@ export default async function Inicio({ searchParams }: PageProps<"/inicio">) {
           {resumen(porHacerMias, porHacerEquipo)}
         </p>
       </header>
+
+      <InvitacionAvisos />
 
       {culto && (
         <Link href="/tareas" className="block">

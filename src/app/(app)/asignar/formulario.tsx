@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import {
   Bell,
   Camera,
@@ -27,6 +27,7 @@ import {
   type TipoServicio,
 } from "@/lib/tareas";
 import { asignarTarea } from "./acciones";
+import { BotonWhatsApp } from "@/components/whatsapp";
 
 type Culto = { id: string; fecha: string; titulo: string };
 type Persona = { id: string; nombre: string; area: string | null };
@@ -42,9 +43,18 @@ const ICONOS: Record<TipoServicio, LucideIcon> = {
 
 const COLOR_FORMATO: Record<Formato, { activo: string; inactivo: string }> = {
   reel: { activo: "bg-reel text-white border-reel", inactivo: "text-reel" },
-  historia: { activo: "bg-historia text-white border-historia", inactivo: "text-historia" },
-  post: { activo: "bg-post-suave text-post border-post", inactivo: "text-post" },
-  carrusel: { activo: "bg-carrusel-suave text-carrusel border-carrusel", inactivo: "text-carrusel" },
+  historia: {
+    activo: "bg-historia text-white border-historia",
+    inactivo: "text-historia",
+  },
+  post: {
+    activo: "bg-post-suave text-post border-post",
+    inactivo: "text-post",
+  },
+  carrusel: {
+    activo: "bg-carrusel-suave text-carrusel border-carrusel",
+    inactivo: "text-carrusel",
+  },
 };
 
 export function FormularioAsignar(props: {
@@ -56,9 +66,24 @@ export function FormularioAsignar(props: {
   // El culto elegido se conserva al asignar otra tarea seguida.
   const [culto, setCulto] = useState(props.cultoInicial);
 
+  // Al asignar, sube al inicio para que se vea el mensaje y el botón de WhatsApp.
+  useEffect(() => {
+    if (estado?.clave) window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [estado?.clave]);
+
   return (
     <form action={accion} className="space-y-5">
-      {estado?.ok && <Aviso tipo="ok">{estado.ok} Puedes asignar otra.</Aviso>}
+      {estado?.ok && (
+        <div className="space-y-2">
+          <Aviso tipo="ok">{estado.ok} Puedes asignar otra.</Aviso>
+          {estado.whatsapp && (
+            <BotonWhatsApp
+              enlace={estado.whatsapp}
+              texto="Avisar también por WhatsApp"
+            />
+          )}
+        </div>
+      )}
       {/* Al guardar, "clave" cambia y los campos vuelven a empezar. */}
       <Campos
         key={estado?.clave ?? 0}
@@ -106,7 +131,9 @@ function Campos({
   }
 
   function alternar(id: string) {
-    setElegidos((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+    setElegidos((l) =>
+      l.includes(id) ? l.filter((x) => x !== id) : [...l, id],
+    );
   }
 
   const destinatarios = paraTodos
@@ -166,7 +193,9 @@ function Campos({
                 aria-pressed={formato === f}
                 onClick={() => setFormato(f)}
                 className={`min-h-11 rounded-boton border text-[13px] font-semibold ${
-                  formato === f ? COLOR_FORMATO[f].activo : `border-borde bg-tarjeta ${COLOR_FORMATO[f].inactivo}`
+                  formato === f
+                    ? COLOR_FORMATO[f].activo
+                    : `border-borde bg-tarjeta ${COLOR_FORMATO[f].inactivo}`
                 }`}
               >
                 {FORMATOS[f].nombre}
@@ -203,7 +232,9 @@ function Campos({
               key={m}
               activo={momento === m}
               onClick={() => setMomento(m)}
-              texto={m === "antes" ? "Antes y durante el culto" : "Después del culto"}
+              texto={
+                m === "antes" ? "Antes y durante el culto" : "Después del culto"
+              }
             />
           ))}
         </div>
@@ -230,7 +261,9 @@ function Campos({
           aria-pressed={paraTodos}
           onClick={() => setParaTodos((v) => !v)}
           className={`flex min-h-12 w-full items-center gap-3 rounded-boton border px-3 text-left ${
-            paraTodos ? "border-vino bg-vino-suave text-vino" : "border-borde bg-tarjeta"
+            paraTodos
+              ? "border-vino bg-vino-suave text-vino"
+              : "border-borde bg-tarjeta"
           }`}
         >
           <Users size={20} strokeWidth={1.75} />
@@ -249,7 +282,9 @@ function Campos({
                 <label
                   key={p.id}
                   className={`flex min-h-12 cursor-pointer flex-col justify-center rounded-boton border px-3 py-1.5 ${
-                    activo ? "border-vino bg-vino-suave text-vino" : "border-borde bg-tarjeta"
+                    activo
+                      ? "border-vino bg-vino-suave text-vino"
+                      : "border-borde bg-tarjeta"
                   }`}
                 >
                   <input
@@ -260,9 +295,13 @@ function Campos({
                     onChange={() => alternar(p.id)}
                     className="sr-only"
                   />
-                  <span className="text-sm font-semibold leading-tight">{p.nombre}</span>
+                  <span className="text-sm font-semibold leading-tight">
+                    {p.nombre}
+                  </span>
                   {p.area && (
-                    <span className="text-[11px] leading-tight text-texto-suave">{p.area}</span>
+                    <span className="text-[11px] leading-tight text-texto-suave">
+                      {p.area}
+                    </span>
                   )}
                 </label>
               );
@@ -285,7 +324,10 @@ function Campos({
         />
       </Campo>
 
-      <Campo etiqueta="Nota (opcional)" ayuda="Instrucciones o detalles para quien la hace.">
+      <Campo
+        etiqueta="Nota (opcional)"
+        ayuda="Instrucciones o detalles para quien la hace."
+      >
         <textarea
           name="nota"
           maxLength={400}
@@ -297,8 +339,14 @@ function Campos({
       </Campo>
 
       <p className="text-sm">
-        <span className="font-semibold text-dorado">Para terminarla debe: </span>
-        {paraTerminar(categoria, esRedes ? null : tipo, esRedes ? formato : null)}
+        <span className="font-semibold text-dorado">
+          Para terminarla debe:{" "}
+        </span>
+        {paraTerminar(
+          categoria,
+          esRedes ? null : tipo,
+          esRedes ? formato : null,
+        )}
       </p>
 
       <Tarjeta className="space-y-2 bg-dorado-suave/40">
@@ -310,19 +358,28 @@ function Campos({
           {aviso}
         </p>
         <p className="text-xs text-texto-suave">
-          {destinatarios ? `Le llegará a: ${destinatarios}` : "Elige a quién se lo asignas."}
+          {destinatarios
+            ? `Le llegará a: ${destinatarios}`
+            : "Elige a quién se lo asignas."}
         </p>
       </Tarjeta>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
       <Boton type="submit" anchoCompleto disabled={enviando}>
-        <Send size={18} strokeWidth={1.75} /> {enviando ? "Asignando…" : "Asignar y avisar"}
+        <Send size={18} strokeWidth={1.75} />{" "}
+        {enviando ? "Asignando…" : "Asignar y avisar"}
       </Boton>
     </>
   );
 }
 
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Seccion({
+  titulo,
+  children,
+}: {
+  titulo: string;
+  children: ReactNode;
+}) {
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2 text-sm font-semibold">{titulo}</legend>
@@ -348,7 +405,9 @@ function BotonOpcion({
       aria-pressed={activo}
       onClick={onClick}
       className={`flex min-h-12 items-center gap-2 rounded-boton border px-3 text-left text-sm font-semibold leading-tight ${
-        activo ? "border-vino bg-vino-suave text-vino" : "border-borde bg-tarjeta text-texto"
+        activo
+          ? "border-vino bg-vino-suave text-vino"
+          : "border-borde bg-tarjeta text-texto"
       }`}
     >
       {Icono && <Icono size={18} strokeWidth={1.75} className="shrink-0" />}

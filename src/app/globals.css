@@ -53,7 +53,8 @@
   /* Bordes redondeados y sombras suaves */
   --radius-tarjeta: 16px;
   --radius-boton: 14px;
-  --shadow-suave: 0 1px 2px rgb(43 33 36 / 0.04), 0 4px 14px rgb(43 33 36 / 0.05);
+  --shadow-suave:
+    0 1px 2px rgb(43 33 36 / 0.04), 0 4px 14px rgb(43 33 36 / 0.05);
 }
 
 html {

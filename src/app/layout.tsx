@@ -29,7 +29,11 @@ export const metadata: Metadata = {
   description: "App del equipo de multimedia de la Iglesia Casa de Fe",
   applicationName: "Casa de Fe",
   // Para iPhone: abrir en pantalla completa con su propio ícono
-  appleWebApp: { capable: true, title: "Casa de Fe", statusBarStyle: "default" },
+  appleWebApp: {
+    capable: true,
+    title: "Casa de Fe",
+    statusBarStyle: "default",
+  },
   icons: { apple: "/iconos/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };

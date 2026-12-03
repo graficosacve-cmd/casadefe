@@ -12,6 +12,8 @@ import {
 import { BotonDeshacer, FormularioCompletar } from "../completar";
 import { FormularioEntrega } from "../formulario-entrega";
 import { VistaEntrega } from "@/components/vista-entrega";
+import { BotonWhatsApp } from "@/components/whatsapp";
+import { enlaceWhatsApp, urlApp } from "@/lib/url";
 import type { Formato } from "@/lib/formatos";
 import type { EstadoTarea } from "@/lib/tareas";
 import { FORMATOS } from "@/lib/formatos";
@@ -56,6 +58,9 @@ export default async function DetalleTarea({
       .maybeSingle();
     notas = data?.notas_texto ?? null;
   }
+  const whatsapp = enlaceWhatsApp(
+    `Casa de Fe · ${nombreTarea(t)}\n${MOMENTOS[t.momento].nombre} · ${fechaLarga(t.culto.fecha)}\n${await urlApp()}/tareas/${t.id}`,
+  );
   const puedeDeshacer = t.completadaPorId === yo.id || yo.rol === "lider";
 
   return (
@@ -176,6 +181,8 @@ export default async function DetalleTarea({
       ) : (
         <FormularioCompletar id={t.id} tipo={t.tipo} enlaceInicial={t.enlace} />
       )}
+
+      <BotonWhatsApp enlace={whatsapp} />
     </main>
   );
 }

@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { exigirUsuario } from "@/lib/sesion";
 import { db } from "@/lib/supabase";
 import { unaTarea } from "@/lib/consultas-tareas";
-import { MAX_LAMINAS } from "@/lib/tareas";
+import { MAX_LAMINAS, nombreTarea } from "@/lib/tareas";
+import { after } from "next/server";
+import { avisar, lideresDe } from "@/lib/avisos";
 
 export type EstadoEntrega = { error?: string; ok?: string } | null;
 
@@ -164,6 +166,14 @@ export async function entregarDiseno(
       error: "Otra persona acaba de enviar una versión. Recarga la página.",
     };
   }
+
+  after(async () => {
+    await avisar(await lideresDe(yo.iglesia_id, yo.id), {
+      titulo: "Casa de Fe · Por aprobar",
+      cuerpo: `${yo.nombre} envió un diseño para aprobar: ${nombreTarea(t)}.`,
+      url: "/aprobar",
+    });
+  });
 
   revalidatePath("/", "layout");
   return { ok: `Versión ${entrega.version} enviada al líder para aprobar.` };

@@ -8,6 +8,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import type { Usuario } from "@/lib/sesion";
+import { InvitacionAvisos } from "@/components/avisos";
 import { db } from "@/lib/supabase";
 import {
   cultosCercanos,
@@ -76,6 +77,8 @@ export async function InicioLider({
         <Saludo className="pt-2">Bendiciones,</Saludo>
         <h1 className="text-4xl">{yo.nombre}</h1>
       </header>
+
+      <InvitacionAvisos />
 
       {/* Accesos rápidos */}
       <div className="grid grid-cols-2 gap-3">

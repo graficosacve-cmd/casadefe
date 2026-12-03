@@ -1,8 +1,26 @@
 // Página de muestra del estilo visual (parte 2). Solo para revisar el diseño;
 // se quitará antes de publicar la app.
 import Image from "next/image";
-import { Bell, Camera, Check, ChevronRight, Clock, Link2, MessageCircle, Upload } from "lucide-react";
-import { Boton, BarraAvance, PuntoEstado, Etiqueta, EtiquetaFormato, LineaDorada, Saludo, Tarjeta } from "@/components/ui";
+import {
+  Bell,
+  Camera,
+  Check,
+  ChevronRight,
+  Clock,
+  Link2,
+  MessageCircle,
+  Upload,
+} from "lucide-react";
+import {
+  Boton,
+  BarraAvance,
+  PuntoEstado,
+  Etiqueta,
+  EtiquetaFormato,
+  LineaDorada,
+  Saludo,
+  Tarjeta,
+} from "@/components/ui";
 import { FORMATOS, type Formato } from "@/lib/formatos";
 
 const colores = [
@@ -20,7 +38,13 @@ const colores = [
   ["No completado", "bg-pendiente", "#B3261E"],
 ] as const;
 
-function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Seccion({
+  titulo,
+  children,
+}: {
+  titulo: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="space-y-3">
       <h2 className="text-2xl text-vino">{titulo}</h2>
@@ -36,20 +60,28 @@ export default function Muestra() {
       <header className="space-y-1">
         <Saludo>Bendiciones,</Saludo>
         <h1 className="text-4xl">Angel</h1>
-        <p className="text-sm text-texto-suave">Tienes 2 tareas tuyas y 1 del equipo</p>
+        <p className="text-sm text-texto-suave">
+          Tienes 2 tareas tuyas y 1 del equipo
+        </p>
       </header>
 
       <LineaDorada />
 
       <Seccion titulo="Tipografías">
         <Tarjeta className="space-y-3">
-          <p className="text-xs uppercase tracking-wider text-texto-suave">Títulos · Cormorant Garamond 600</p>
+          <p className="text-xs uppercase tracking-wider text-texto-suave">
+            Títulos · Cormorant Garamond 600
+          </p>
           <p className="font-titulo text-3xl font-semibold">Culto de domingo</p>
-          <p className="text-xs uppercase tracking-wider text-texto-suave">Texto · Montserrat 400 / 500 / 600</p>
+          <p className="text-xs uppercase tracking-wider text-texto-suave">
+            Texto · Montserrat 400 / 500 / 600
+          </p>
           <p>Texto normal para descripciones y notas.</p>
           <p className="font-medium">Texto medio para datos importantes.</p>
           <p className="font-semibold">Texto fuerte para botones y nombres.</p>
-          <p className="text-xs uppercase tracking-wider text-texto-suave">Saludos · Great Vibes</p>
+          <p className="text-xs uppercase tracking-wider text-texto-suave">
+            Saludos · Great Vibes
+          </p>
           <Saludo>Bienvenido</Saludo>
         </Tarjeta>
       </Seccion>
@@ -58,7 +90,9 @@ export default function Muestra() {
         <div className="grid grid-cols-3 gap-3">
           {colores.map(([nombre, clase, hex]) => (
             <div key={nombre} className="space-y-1">
-              <div className={`h-14 rounded-boton border border-borde ${clase}`} />
+              <div
+                className={`h-14 rounded-boton border border-borde ${clase}`}
+              />
               <p className="text-xs font-medium">{nombre}</p>
               <p className="text-[11px] text-texto-suave">{hex}</p>
             </div>
@@ -78,7 +112,8 @@ export default function Muestra() {
             <Check size={18} strokeWidth={2} /> Hecho
           </Boton>
           <Boton variante="secundario" anchoCompleto>
-            <MessageCircle size={18} strokeWidth={1.75} /> Compartir por WhatsApp
+            <MessageCircle size={18} strokeWidth={1.75} /> Compartir por
+            WhatsApp
           </Boton>
         </div>
       </Seccion>
@@ -102,7 +137,10 @@ export default function Muestra() {
               <EtiquetaFormato formato={f} />
               <div className="text-sm">
                 <p className="font-semibold">
-                  {FORMATOS[f].medida} <span className="font-normal text-texto-suave">({FORMATOS[f].proporcion})</span>
+                  {FORMATOS[f].medida}{" "}
+                  <span className="font-normal text-texto-suave">
+                    ({FORMATOS[f].proporcion})
+                  </span>
                 </p>
                 <p className="text-texto-suave">{FORMATOS[f].consejo}</p>
               </div>
@@ -126,11 +164,14 @@ export default function Muestra() {
               </span>
               <div>
                 <p className="font-semibold">Tomar fotos</p>
-                <p className="text-xs text-texto-suave">Asignada por Pastor Juan</p>
+                <p className="text-xs text-texto-suave">
+                  Asignada por Pastor Juan
+                </p>
               </div>
             </div>
             <Boton variante="secundario" anchoCompleto>
-              <Link2 size={18} strokeWidth={1.75} /> Pegar enlace y marcar &quot;Subidas&quot;
+              <Link2 size={18} strokeWidth={1.75} /> Pegar enlace y marcar
+              &quot;Subidas&quot;
             </Boton>
           </Tarjeta>
 
@@ -156,11 +197,16 @@ export default function Muestra() {
             ["Pedro", "Tomar fotos", false],
             ["Lucía", "Post del culto", true],
           ].map(([persona, tarea, ok]) => (
-            <div key={String(persona)} className="flex items-center gap-3 px-4 py-3 text-sm">
+            <div
+              key={String(persona)}
+              className="flex items-center gap-3 px-4 py-3 text-sm"
+            >
               <PuntoEstado completado={Boolean(ok)} />
               <span className="font-semibold">{persona}</span>
               <span className="flex-1 text-texto-suave">{tarea}</span>
-              <span className={ok ? "text-hecho" : "text-pendiente"}>{ok ? "Hecha" : "Pendiente"}</span>
+              <span className={ok ? "text-hecho" : "text-pendiente"}>
+                {ok ? "Hecha" : "Pendiente"}
+              </span>
             </div>
           ))}
         </Tarjeta>
@@ -170,7 +216,9 @@ export default function Muestra() {
         <Tarjeta className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-titulo text-xl font-semibold">Culto de domingo</p>
+              <p className="font-titulo text-xl font-semibold">
+                Culto de domingo
+              </p>
               <p className="text-xs text-texto-suave">Domingo 6 de diciembre</p>
             </div>
             <ChevronRight className="text-dorado-linea" strokeWidth={1.75} />

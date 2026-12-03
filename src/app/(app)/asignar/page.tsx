@@ -6,9 +6,7 @@ import { Tarjeta } from "@/components/ui";
 import { FormularioAsignar } from "./formulario";
 
 // Solo líderes: asignar una tarea a una persona, a varias o a todo el equipo.
-export default async function Asignar({
-  searchParams,
-}: PageProps<"/asignar">) {
+export default async function Asignar({ searchParams }: PageProps<"/asignar">) {
   const yo = await exigirLider();
   const { culto } = await searchParams;
 
