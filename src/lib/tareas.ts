@@ -160,3 +160,6 @@ export function textoBoton(tipo: string, estado: string) {
       return "Hecho";
   }
 }
+
+/** Máximo de láminas de un carrusel. */
+export const MAX_LAMINAS = 10;

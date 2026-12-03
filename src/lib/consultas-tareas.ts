@@ -38,7 +38,12 @@ const CAMPOS = `
 
 type Fila = Omit<
   Tarea,
-  "culto" | "asignadaPor" | "completadaPor" | "completadaPorId" | "asignados" | "mia"
+  | "culto"
+  | "asignadaPor"
+  | "completadaPor"
+  | "completadaPorId"
+  | "asignados"
+  | "mia"
 > & {
   completada_por: string | null;
   culto: Tarea["culto"];
@@ -96,7 +101,8 @@ export async function tareasDe(yo: Usuario): Promise<Tarea[]> {
     .select(CAMPOS)
     .eq("iglesia_id", yo.iglesia_id)
     .gte("culto.fecha", fechaDesde());
-  if (error) throw new Error(`No se pudieron leer las tareas: ${error.message}`);
+  if (error)
+    throw new Error(`No se pudieron leer las tareas: ${error.message}`);
 
   return (data as unknown as Fila[])
     .map((f) => convertir(f, yo.id))
@@ -130,4 +136,72 @@ export async function proximoCulto(iglesiaId: string) {
     .limit(1)
     .maybeSingle();
   return data;
+}
+
+export type Revision = {
+  decision: "aprobada" | "cambios_pedidos";
+  comentario: string | null;
+  creada_en: string;
+  revisor: string | null;
+};
+
+export type Entrega = {
+  id: string;
+  version: number;
+  enlace: string | null;
+  caption: string | null;
+  creada_en: string;
+  autor: string | null;
+  imagenes: {
+    id: string;
+    orden: number;
+    ancho: number | null;
+    alto: number | null;
+  }[];
+  revision: Revision | null; // la decisión del líder sobre esta versión, si ya hubo
+};
+
+/** Todas las versiones entregadas de una tarea de redes, la más nueva primero. */
+export async function entregasDe(tareaId: string): Promise<Entrega[]> {
+  const { data, error } = await db()
+    .from("entregas")
+    .select(
+      `id, version, enlace, caption, creada_en,
+       autor:usuarios(nombre),
+       imagenes(id, orden, ancho, alto),
+       revisiones(decision, comentario, creada_en, revisor:usuarios(nombre))`,
+    )
+    .eq("tarea_id", tareaId)
+    .order("version", { ascending: false });
+  if (error)
+    throw new Error(`No se pudieron leer las entregas: ${error.message}`);
+
+  type FilaEntrega = Omit<Entrega, "autor" | "revision"> & {
+    autor: { nombre: string } | null;
+    revisiones: (Omit<Revision, "revisor"> & {
+      revisor: { nombre: string } | null;
+    })[];
+  };
+  return (data as unknown as FilaEntrega[]).map((e) => {
+    const ultima = [...e.revisiones].sort((a, b) =>
+      b.creada_en.localeCompare(a.creada_en),
+    )[0];
+    return {
+      id: e.id,
+      version: e.version,
+      enlace: e.enlace,
+      caption: e.caption,
+      creada_en: e.creada_en,
+      autor: e.autor?.nombre ?? null,
+      imagenes: [...e.imagenes].sort((a, b) => a.orden - b.orden),
+      revision: ultima
+        ? {
+            decision: ultima.decision,
+            comentario: ultima.comentario,
+            creada_en: ultima.creada_en,
+            revisor: ultima.revisor?.nombre ?? null,
+          }
+        : null,
+    };
+  });
 }

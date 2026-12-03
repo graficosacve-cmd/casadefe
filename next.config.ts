@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      // Para subir diseños: cada imagen llega comprimida (máx. ~350 KB) y un
+      // carrusel tiene hasta 10 láminas. Vercel acepta hasta 4,5 MB por envío.
+      bodySizeLimit: "4mb",
+    },
+  },
   // Tailwind (el sistema de estilos) se procesa aquí.
   turbopack: {
     rules: {

@@ -31,20 +31,27 @@ export async function completarTarea(
   if (t.categoria !== "servicio")
     return { error: "Esta tarea se entrega como diseño." };
   if (t.estado === "hecha")
-    return { error: `Ya está hecha${t.completadaPor ? ` (la marcó ${t.completadaPor})` : ""}.` };
+    return {
+      error: `Ya está hecha${t.completadaPor ? ` (la marcó ${t.completadaPor})` : ""}.`,
+    };
 
   let enlace: string | null = null;
   let notas = "";
   if (t.tipo === "fotos" || t.tipo === "video") {
     const e = enlaceValido(texto(form.get("enlace"), 500));
     if (e === false)
-      return { error: "El enlace no es válido. Cópialo completo desde Drive o Dropbox (empieza con https://)." };
+      return {
+        error:
+          "El enlace no es válido. Cópialo completo desde Drive o Dropbox (empieza con https://).",
+      };
     enlace = e;
   }
   if (t.tipo === "anotaciones") {
     notas = texto(form.get("notas"), 20000);
     if (notas.length < 10)
-      return { error: "Escribe o pega las notas de la prédica antes de enviar." };
+      return {
+        error: "Escribe o pega las notas de la prédica antes de enviar.",
+      };
   }
 
   // Solo se marca si sigue pendiente: si dos personas tocan a la vez, gana la primera.
@@ -54,7 +61,9 @@ export async function completarTarea(
       estado: "hecha",
       completada_por: yo.id,
       completada_en: new Date().toISOString(),
-      ...(enlace !== null || t.tipo === "fotos" || t.tipo === "video" ? { enlace } : {}),
+      ...(enlace !== null || t.tipo === "fotos" || t.tipo === "video"
+        ? { enlace }
+        : {}),
     })
     .eq("id", t.id)
     .eq("iglesia_id", yo.iglesia_id)
@@ -76,18 +85,24 @@ export async function completarTarea(
       .order("version", { ascending: false })
       .limit(1)
       .maybeSingle();
-    const { error: e2 } = await db().from("entregas").insert({
-      iglesia_id: yo.iglesia_id,
-      tarea_id: t.id,
-      usuario_id: yo.id,
-      version: (ultima?.version ?? 0) + 1,
-      notas_texto: notas,
-    });
+    const { error: e2 } = await db()
+      .from("entregas")
+      .insert({
+        iglesia_id: yo.iglesia_id,
+        tarea_id: t.id,
+        usuario_id: yo.id,
+        version: (ultima?.version ?? 0) + 1,
+        notas_texto: notas,
+      });
     if (e2) {
       // Si no se pudieron guardar las notas, la tarea vuelve a pendiente.
       await db()
         .from("tareas")
-        .update({ estado: "pendiente", completada_por: null, completada_en: null })
+        .update({
+          estado: "pendiente",
+          completada_por: null,
+          completada_en: null,
+        })
         .eq("id", t.id);
       console.error("completarTarea (notas):", e2.message);
       return { error: "No se pudieron guardar las notas. Intenta de nuevo." };

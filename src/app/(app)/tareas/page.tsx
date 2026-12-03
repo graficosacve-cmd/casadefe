@@ -23,7 +23,10 @@ export default async function Tareas({ searchParams }: PageProps<"/tareas">) {
   );
 
   // Grupos: "Antes y durante el culto · dom 6 dic", "Después del culto · dom 6 dic"
-  const grupos = new Map<string, { titulo: string; culto: string; tareas: Tarea[] }>();
+  const grupos = new Map<
+    string,
+    { titulo: string; culto: string; tareas: Tarea[] }
+  >();
   for (const t of visibles) {
     const clave = `${t.culto.id}-${t.momento}`;
     if (!grupos.has(clave))
@@ -82,4 +85,3 @@ export default async function Tareas({ searchParams }: PageProps<"/tareas">) {
     </main>
   );
 }
-

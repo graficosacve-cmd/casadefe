@@ -1,10 +1,19 @@
 import { notFound } from "next/navigation";
 import { exigirUsuario } from "@/lib/sesion";
-import { unaTarea } from "@/lib/consultas-tareas";
+import { entregasDe, unaTarea } from "@/lib/consultas-tareas";
 import { fechaHora, fechaLarga } from "@/lib/fechas";
 import { db } from "@/lib/supabase";
-import { CircleCheck, ExternalLink } from "lucide-react";
+import {
+  CircleCheck,
+  ExternalLink,
+  Hourglass,
+  MessageSquareWarning,
+} from "lucide-react";
 import { BotonDeshacer, FormularioCompletar } from "../completar";
+import { FormularioEntrega } from "../formulario-entrega";
+import { VistaEntrega } from "@/components/vista-entrega";
+import type { Formato } from "@/lib/formatos";
+import type { EstadoTarea } from "@/lib/tareas";
 import { FORMATOS } from "@/lib/formatos";
 import {
   ESTADOS,
@@ -123,10 +132,13 @@ export default async function DetalleTarea({
         </p>
       )}
 
-      {t.categoria === "redes" ? (
-        <Tarjeta className="text-center text-sm text-texto-suave">
-          En construcción: aquí podrás entregar tu diseño (parte 11).
-        </Tarjeta>
+      {t.categoria === "redes" && t.formato ? (
+        <SeccionRedes
+          tareaId={t.id}
+          formato={t.formato}
+          estado={t.estado}
+          puedeEntregar={t.mia || t.para_todos}
+        />
       ) : terminada ? (
         <section className="space-y-3">
           <div className="space-y-3 rounded-tarjeta border border-hecho/30 bg-hecho-suave p-4">
@@ -180,5 +192,113 @@ function Dato({
       <dt className="w-28 shrink-0 text-texto-suave">{nombre}</dt>
       <dd className="flex-1 font-medium">{children}</dd>
     </div>
+  );
+}
+
+/** Parte de redes: última versión, observaciones del líder, formulario e historial. */
+async function SeccionRedes({
+  tareaId,
+  formato,
+  estado,
+  puedeEntregar,
+}: {
+  tareaId: string;
+  formato: Formato;
+  estado: EstadoTarea;
+  puedeEntregar: boolean;
+}) {
+  const entregas = await entregasDe(tareaId);
+  const [ultima, ...anteriores] = entregas;
+  const puedeSubir =
+    puedeEntregar && (estado === "pendiente" || estado === "cambios_pedidos");
+
+  return (
+    <section className="space-y-5">
+      {estado === "cambios_pedidos" && ultima?.revision && (
+        <div className="space-y-1.5 rounded-tarjeta border border-pendiente/25 bg-pendiente-suave p-4">
+          <p className="flex items-center gap-2 font-semibold text-pendiente">
+            <MessageSquareWarning size={20} strokeWidth={1.75} />
+            {ultima.revision.revisor ?? "El líder"} pidió cambios
+          </p>
+          {ultima.revision.comentario && (
+            <p className="text-sm whitespace-pre-line text-texto">
+              «{ultima.revision.comentario}»
+            </p>
+          )}
+        </div>
+      )}
+      {estado === "en_revision" && (
+        <p className="flex items-center gap-2 rounded-tarjeta border border-dorado-linea/40 bg-dorado-suave p-4 text-sm font-semibold text-carrusel">
+          <Hourglass size={20} strokeWidth={1.75} />
+          Enviado. Esperando la aprobación del líder.
+        </p>
+      )}
+      {estado === "aprobada" && (
+        <div className="space-y-1 rounded-tarjeta border border-hecho/30 bg-hecho-suave p-4">
+          <p className="flex items-center gap-2 font-semibold text-hecho">
+            <CircleCheck size={20} strokeWidth={1.75} />
+            Diseño aprobado
+            {ultima?.revision?.revisor ? ` por ${ultima.revision.revisor}` : ""}
+          </p>
+          {ultima?.revision?.comentario && (
+            <p className="text-sm whitespace-pre-line">
+              «{ultima.revision.comentario}»
+            </p>
+          )}
+          <p className="text-xs text-texto-suave">
+            Ya se puede publicar en Instagram.
+          </p>
+        </div>
+      )}
+
+      {ultima && (
+        <div className="space-y-2">
+          <h2 className="text-sm font-semibold">
+            {estado === "cambios_pedidos" ? "Versión revisada" : "Tu entrega"}
+          </h2>
+          <VistaEntrega entrega={ultima} formato={formato} />
+        </div>
+      )}
+
+      {puedeSubir && (
+        <>
+          <LineaDorada />
+          <FormularioEntrega
+            id={tareaId}
+            formato={formato}
+            esNuevaVersion={!!ultima}
+            captionInicial={ultima?.caption ?? ""}
+            enlaceInicial={ultima?.enlace ?? ""}
+          />
+        </>
+      )}
+
+      {anteriores.length > 0 && (
+        <details className="rounded-tarjeta border border-borde bg-tarjeta p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-vino">
+            Versiones anteriores ({anteriores.length})
+          </summary>
+          <div className="mt-4 space-y-6">
+            {anteriores.map((e) => (
+              <div key={e.id} className="space-y-2">
+                <VistaEntrega entrega={e} formato={formato} compacta />
+                {e.revision && (
+                  <p className="text-xs">
+                    <span
+                      className={`font-semibold ${e.revision.decision === "aprobada" ? "text-hecho" : "text-pendiente"}`}
+                    >
+                      {e.revision.decision === "aprobada"
+                        ? "Aprobada"
+                        : "Cambios pedidos"}
+                    </span>
+                    {e.revision.comentario && ` · «${e.revision.comentario}»`}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </section>
   );
 }
