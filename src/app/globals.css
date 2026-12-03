@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Los colores y tipografías de la marca se agregan en la parte 2. */
+body {
+  background: #f7f2ec;
+  color: #2b2124;
+}

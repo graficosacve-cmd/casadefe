@@ -43,7 +43,6 @@ Una tarea se asigna a una persona, a varias o a "Todo el equipo". Las de todo el
 Tipos de tarea y cómo se terminan:
 - Ayudar a protocolo (antes y durante) → botón "Hecho"
 - Cambiar la pantalla (antes y durante) → botón "Hecho"
-- Recoger el equipo de los músicos (al terminar el culto) → botón "Hecho"
 - Tomar fotos (antes y durante) → enlace de Drive o Dropbox (opcional) y marcar "Subidas"
 - Grabar video (antes y durante) → enlace de Drive o Dropbox (opcional) y marcar "Subido"
 - Tomar anotaciones de la prédica (durante) → escribir o pegar las notas en la app (obligatorio)
@@ -112,6 +111,12 @@ Crea un script de datos de prueba: iglesia "Casa de Fe", un líder (PIN 1111), t
 - Está publicada en Vercel, con un README en español que explica cómo publicar cambios y cómo agregar personas.
 
 ---
+
+## Decisiones tomadas con Angel
+- Se ELIMINA la tarea "Recoger el equipo de los músicos".
+- El nombre se escribe "Casa de Fe", SIN acento (aunque el manual antiguo dice "Fé").
+- Logo oficial: /public/logo.png (PNG transparente que envió Angel).
+- La entrada con nombre + PIN es propia (no se usa Supabase Auth). El teléfono nunca habla directo con Supabase: todo pasa por el servidor, que revisa permisos.
 
 ## Referencia adicional
 - Manual de marca (PDF "Libro de Marca", 10 páginas) compartido por Angel: logo de Casa de Fé "Iglesia Cristiana" (casa con llama), en vino tinto con detalles dorados, tipografía serif tipo Cormorant. El manual tiene versiones del logo: vertical, horizontal, solo símbolo, solo texto, negro y blanco sobre vino.
