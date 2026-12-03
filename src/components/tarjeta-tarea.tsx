@@ -4,6 +4,10 @@ import { Check, ChevronRight } from "lucide-react";
 import { Etiqueta, EtiquetaFormato } from "@/components/ui";
 import type { Tarea } from "@/lib/consultas-tareas";
 import { ESTADOS, estaTerminada, nombreTarea, textoBoton } from "@/lib/tareas";
+import { BotonHechoRapido } from "@/app/(app)/tareas/completar";
+
+// Estas se terminan con un solo toque, sin abrir la tarea.
+const DE_UN_TOQUE = ["protocolo", "pantalla", "otra"];
 
 export function TarjetaTarea({
   tarea: t,
@@ -38,7 +42,9 @@ export function TarjetaTarea({
               {momento} · {t.culto.titulo} ·{" "}
             </>
           )}
-          {t.asignadaPor ? `Asignada por ${t.asignadaPor}` : "Asignada por el líder"}
+          {t.asignadaPor
+            ? `Asignada por ${t.asignadaPor}`
+            : "Asignada por el líder"}
         </p>
         {t.para_todos && terminada && t.completadaPor && (
           <p className="text-xs font-semibold text-hecho">
@@ -53,20 +59,26 @@ export function TarjetaTarea({
         </p>
       )}
 
-      <Link
-        href={`/tareas/${t.id}`}
-        className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-boton px-4 text-[15px] font-semibold ${
-          terminada
-            ? "border border-hecho/30 bg-hecho-suave text-hecho"
-            : t.estado === "en_revision"
-              ? "border border-vino/40 text-vino"
-              : "bg-vino text-white"
-        }`}
-      >
-        {terminada && <Check size={18} strokeWidth={2} />}
-        {textoBoton(t.tipo, t.estado)}
-        {!terminada && <ChevronRight size={16} strokeWidth={1.75} className="-mr-1" />}
-      </Link>
+      {!terminada && DE_UN_TOQUE.includes(t.tipo) ? (
+        <BotonHechoRapido id={t.id} />
+      ) : (
+        <Link
+          href={`/tareas/${t.id}`}
+          className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-boton px-4 text-[15px] font-semibold ${
+            terminada
+              ? "border border-hecho/30 bg-hecho-suave text-hecho"
+              : t.estado === "en_revision"
+                ? "border border-vino/40 text-vino"
+                : "bg-vino text-white"
+          }`}
+        >
+          {terminada && <Check size={18} strokeWidth={2} />}
+          {textoBoton(t.tipo, t.estado)}
+          {!terminada && (
+            <ChevronRight size={16} strokeWidth={1.75} className="-mr-1" />
+          )}
+        </Link>
+      )}
     </article>
   );
 }

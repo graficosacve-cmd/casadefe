@@ -21,6 +21,7 @@ export type Tarea = {
   culto: { id: string; fecha: string; titulo: string };
   asignadaPor: string | null;
   completadaPor: string | null;
+  completadaPorId: string | null;
   asignados: { id: string; nombre: string }[];
   /** true si la tarea es para mí (no solo "del equipo") */
   mia: boolean;
@@ -28,14 +29,18 @@ export type Tarea = {
 
 const CAMPOS = `
   id, categoria, tipo, formato, titulo, nota, momento, para_todos, estado,
-  enlace, completada_en,
+  enlace, completada_en, completada_por,
   culto:cultos!inner(id, fecha, titulo),
   creador:usuarios!tareas_creada_por_fkey(nombre),
   completador:usuarios!tareas_completada_por_fkey(nombre),
   tarea_asignados(usuario:usuarios(id, nombre))
 `;
 
-type Fila = Omit<Tarea, "culto" | "asignadaPor" | "completadaPor" | "asignados" | "mia"> & {
+type Fila = Omit<
+  Tarea,
+  "culto" | "asignadaPor" | "completadaPor" | "completadaPorId" | "asignados" | "mia"
+> & {
+  completada_por: string | null;
   culto: Tarea["culto"];
   creador: { nombre: string } | null;
   completador: { nombre: string } | null;
@@ -61,6 +66,7 @@ function convertir(f: Fila, yoId: string): Tarea {
     culto: f.culto,
     asignadaPor: f.creador?.nombre ?? null,
     completadaPor: f.completador?.nombre ?? null,
+    completadaPorId: f.completada_por,
     asignados,
     mia: asignados.some((a) => a.id === yoId),
   };

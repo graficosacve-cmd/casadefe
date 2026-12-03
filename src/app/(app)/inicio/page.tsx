@@ -2,8 +2,8 @@ import Link from "next/link";
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { exigirUsuario } from "@/lib/sesion";
 import { proximoCulto, tareasDe } from "@/lib/consultas-tareas";
-import { fechaLarga } from "@/lib/fechas";
-import { necesitaAccion } from "@/lib/tareas";
+import { fechaLarga, haceMenosDe } from "@/lib/fechas";
+import { estaTerminada, necesitaAccion } from "@/lib/tareas";
 import { Etiqueta, LineaDorada, Saludo, Tarjeta } from "@/components/ui";
 import { TarjetaTarea } from "@/components/tarjeta-tarea";
 
@@ -15,8 +15,11 @@ export default async function Inicio() {
     proximoCulto(yo.iglesia_id),
   ]);
 
-  // En Inicio solo lo que falta: pendientes, con cambios pedidos o en revisión.
-  const activas = tareas.filter((t) => t.estado !== "hecha" && t.estado !== "aprobada");
+  // En Inicio: lo que falta (pendientes, cambios pedidos, en revisión) y lo
+  // terminado en las últimas 12 horas, para ver el botón en verde.
+  const activas = tareas.filter(
+    (t) => !estaTerminada(t.estado) || haceMenosDe(12, t.completada_en),
+  );
   const mias = activas.filter((t) => t.mia);
   const delEquipo = activas.filter((t) => !t.mia);
   const porHacerMias = mias.filter((t) => necesitaAccion(t.estado)).length;
@@ -55,7 +58,7 @@ export default async function Inicio() {
 
       <section className="space-y-3">
         <h2 className="text-2xl text-vino">Tus tareas</h2>
-        {mias.length === 0 && (
+        {porHacerMias === 0 && (
           <Tarjeta className="text-center">
             <p className="font-titulo text-2xl text-vino">Estás al día</p>
             <p className="text-sm text-texto-suave">
