@@ -4,12 +4,23 @@ import { exigirUsuario } from "@/lib/sesion";
 import { proximoCulto, tareasDe } from "@/lib/consultas-tareas";
 import { fechaLarga, haceMenosDe } from "@/lib/fechas";
 import { estaTerminada, necesitaAccion } from "@/lib/tareas";
-import { Etiqueta, LineaDorada, Saludo, Tarjeta } from "@/components/ui";
+import { LineaDorada, Saludo, Tarjeta } from "@/components/ui";
 import { TarjetaTarea } from "@/components/tarjeta-tarea";
 
-// Inicio del miembro. (El líder tendrá su propio Inicio en la parte 13.)
-export default async function Inicio() {
+import { InicioLider } from "./inicio-lider";
+
+// Inicio: el líder ve el avance del equipo; el miembro, sus tareas.
+export default async function Inicio({ searchParams }: PageProps<"/inicio">) {
   const yo = await exigirUsuario();
+  if (yo.rol === "lider") {
+    const { culto } = await searchParams;
+    return (
+      <InicioLider
+        yo={yo}
+        cultoElegido={typeof culto === "string" ? culto : undefined}
+      />
+    );
+  }
   const [tareas, culto] = await Promise.all([
     tareasDe(yo),
     proximoCulto(yo.iglesia_id),
@@ -23,12 +34,13 @@ export default async function Inicio() {
   const mias = activas.filter((t) => t.mia);
   const delEquipo = activas.filter((t) => !t.mia);
   const porHacerMias = mias.filter((t) => necesitaAccion(t.estado)).length;
-  const porHacerEquipo = delEquipo.filter((t) => necesitaAccion(t.estado)).length;
+  const porHacerEquipo = delEquipo.filter((t) =>
+    necesitaAccion(t.estado),
+  ).length;
 
   return (
     <main className="mx-auto w-full max-w-md space-y-6 px-4 pt-10">
       <header className="space-y-1">
-        {yo.rol === "lider" && <Etiqueta>Líder</Etiqueta>}
         <Saludo className="pt-2">Bendiciones,</Saludo>
         <h1 className="text-4xl">{yo.nombre}</h1>
         <p className="pt-1 text-sm text-texto-suave">
@@ -46,10 +58,18 @@ export default async function Inicio() {
               <span className="block text-[11px] font-semibold uppercase tracking-wider text-dorado">
                 Próximo culto
               </span>
-              <span className="block font-semibold">{fechaLarga(culto.fecha)}</span>
-              <span className="block text-xs text-texto-suave">{culto.titulo}</span>
+              <span className="block font-semibold">
+                {fechaLarga(culto.fecha)}
+              </span>
+              <span className="block text-xs text-texto-suave">
+                {culto.titulo}
+              </span>
             </span>
-            <ChevronRight size={18} strokeWidth={1.75} className="text-texto-suave" />
+            <ChevronRight
+              size={18}
+              strokeWidth={1.75}
+              className="text-texto-suave"
+            />
           </Tarjeta>
         </Link>
       )}
@@ -86,8 +106,10 @@ export default async function Inicio() {
 function resumen(mias: number, equipo: number) {
   const n = (x: number, una: string, varias: string) =>
     `${x} ${x === 1 ? una : varias}`;
-  if (mias === 0 && equipo === 0) return "No hay tareas pendientes. ¡Gracias por servir!";
-  if (mias === 0) return `Estás al día. Hay ${n(equipo, "tarea", "tareas")} del equipo.`;
+  if (mias === 0 && equipo === 0)
+    return "No hay tareas pendientes. ¡Gracias por servir!";
+  if (mias === 0)
+    return `Estás al día. Hay ${n(equipo, "tarea", "tareas")} del equipo.`;
   if (equipo === 0) return `Tienes ${n(mias, "tarea tuya", "tareas tuyas")}.`;
   return `Tienes ${n(mias, "tarea tuya", "tareas tuyas")} y ${equipo} del equipo.`;
 }

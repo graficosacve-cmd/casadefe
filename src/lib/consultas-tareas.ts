@@ -228,3 +228,32 @@ export async function porAprobar(iglesiaId: string) {
     .filter((x) => x.ultima)
     .sort((a, b) => a.ultima.creada_en.localeCompare(b.ultima.creada_en));
 }
+
+/** Para el líder: todas las tareas de un culto. */
+export async function tareasDelCulto(
+  yo: Usuario,
+  cultoId: string,
+): Promise<Tarea[]> {
+  const { data, error } = await db()
+    .from("tareas")
+    .select(CAMPOS)
+    .eq("iglesia_id", yo.iglesia_id)
+    .eq("culto_id", cultoId);
+  if (error)
+    throw new Error(`No se pudieron leer las tareas: ${error.message}`);
+  return (data as unknown as Fila[])
+    .map((f) => convertir(f, yo.id))
+    .sort(ordenar);
+}
+
+/** Cultos recientes (últimas 2 semanas) y próximos, para elegir en el Inicio del líder. */
+export async function cultosCercanos(iglesiaId: string) {
+  const { data } = await db()
+    .from("cultos")
+    .select("id, fecha, titulo")
+    .eq("iglesia_id", iglesiaId)
+    .gte("fecha", fechaDesde())
+    .order("fecha")
+    .limit(10);
+  return data ?? [];
+}
