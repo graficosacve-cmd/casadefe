@@ -10,7 +10,7 @@ Hola. Vamos a construir "Casa de Fe App", una app web instalable (PWA) para el e
 - Si algo falla, explícame el error con palabras simples y arréglalo.
 
 # 2. QUÉ ES LA APP
-- Una PWA para organizar el equipo de multimedia de la Iglesia Casa de Fe (más de 12 personas: fotografía, video, pantalla, diseño, protocolo, edición, redes).
+- Una PWA para organizar el equipo de multimedia de la Iglesia Casa de Fe (unas 15 personas: fotografía, video, pantalla, diseño, protocolo, edición, redes).
 - Se abre desde Safari o Chrome y se instala con "Añadir a pantalla de inicio". Pantalla completa, ícono propio, diseño para teléfono.
 - Solo en español. La red principal es Instagram. La app ORGANIZA y APRUEBA el contenido; publicar se sigue haciendo a mano.
 - Más adelante quizá la ofrezcamos a otras iglesias: todas las tablas llevan iglesia_id desde el principio. Por ahora solo existe "Casa de Fe".
