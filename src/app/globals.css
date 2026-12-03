@@ -1,7 +1,77 @@
 @import "tailwindcss";
 
-/* Los colores y tipografías de la marca se agregan en la parte 2. */
+/*
+  Colores y letras de la marca Casa de Fe.
+  Cada color tiene un nombre en español para usarlo fácil en toda la app
+  (por ejemplo: bg-fondo, text-vino, border-borde).
+*/
+@theme {
+  /* Fondos y bordes */
+  --color-fondo: #f7f2ec;
+  --color-tarjeta: #fffcf8;
+  --color-borde: #e8ddd2;
+
+  /* Texto */
+  --color-texto: #2b2124;
+  --color-texto-suave: #6b5f60;
+
+  /* Vino */
+  --color-vino: #7b1622;
+  --color-vino-oscuro: #5a0f18;
+  --color-vino-suave: #f4e4e4;
+
+  /* Dorado: líneas y texto */
+  --color-dorado-linea: #b8914a;
+  --color-dorado-linea-claro: #c9a35a;
+  --color-dorado: #87672c;
+  --color-dorado-claro: #9c7633;
+
+  /* Verde "hecho" */
+  --color-hecho: #2f5d50;
+  --color-hecho-suave: #e4efea;
+
+  /* Formatos de redes */
+  --color-reel: #7b1622;
+  --color-reel-suave: #f4e4e4;
+  --color-historia: #6e5320;
+  --color-historia-suave: #f3ead8;
+  --color-post: #2f5d50;
+  --color-post-suave: #e4efea;
+  --color-carrusel: #3e4a7a;
+  --color-carrusel-suave: #e7e9f4;
+
+  /* Letras (vienen de next/font en layout.tsx) */
+  --font-titulo: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+  --font-manuscrita: var(--font-great-vibes), cursive;
+
+  /* Bordes redondeados y sombras suaves */
+  --radius-tarjeta: 16px;
+  --radius-boton: 14px;
+  --shadow-suave: 0 1px 2px rgb(43 33 36 / 0.04), 0 4px 14px rgb(43 33 36 / 0.05);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: #f7f2ec;
-  color: #2b2124;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+}
+
+/* Los títulos usan Cormorant Garamond 600 */
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* Contorno visible al navegar con teclado (accesibilidad) */
+:focus-visible {
+  outline: 2px solid var(--color-dorado-linea);
+  outline-offset: 2px;
 }

@@ -1,0 +1,145 @@
+// Piezas visuales que se repiten en toda la app (botones, tarjetas, etiquetas...).
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { Formato } from "@/lib/formatos";
+import { FORMATOS } from "@/lib/formatos";
+
+function unir(...clases: (string | false | undefined)[]) {
+  return clases.filter(Boolean).join(" ");
+}
+
+/* ---------- Botón ---------- */
+
+type VarianteBoton = "principal" | "secundario" | "hecho" | "suave";
+
+const estilosBoton: Record<VarianteBoton, string> = {
+  principal: "bg-vino text-white hover:bg-vino-oscuro active:bg-vino-oscuro",
+  secundario: "bg-tarjeta text-vino border border-vino/40 hover:bg-vino-suave",
+  hecho: "bg-hecho text-white",
+  suave: "bg-transparent text-texto-suave hover:bg-borde/50",
+};
+
+export function Boton({
+  variante = "principal",
+  anchoCompleto,
+  className,
+  children,
+  ...resto
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variante?: VarianteBoton;
+  anchoCompleto?: boolean;
+}) {
+  return (
+    <button
+      className={unir(
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-boton px-5 text-[15px] font-semibold transition-colors disabled:opacity-50",
+        estilosBoton[variante],
+        anchoCompleto && "w-full",
+        className,
+      )}
+      {...resto}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ---------- Tarjeta ---------- */
+
+export function Tarjeta({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div className={unir("rounded-tarjeta border border-borde bg-tarjeta p-4 shadow-suave", className)}>
+      {children}
+    </div>
+  );
+}
+
+/* ---------- Etiqueta ---------- */
+
+type TonoEtiqueta = "vino" | "dorado" | "hecho" | "neutro";
+
+const estilosEtiqueta: Record<TonoEtiqueta, string> = {
+  vino: "bg-vino-suave text-vino",
+  dorado: "bg-historia-suave text-historia", // texto más oscuro para que se lea bien
+  hecho: "bg-hecho-suave text-hecho",
+  neutro: "bg-borde/60 text-texto-suave",
+};
+
+export function Etiqueta({ tono = "vino", children }: { tono?: TonoEtiqueta; children: ReactNode }) {
+  return (
+    <span
+      className={unir(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
+        estilosEtiqueta[tono],
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+const estilosFormato: Record<Formato, string> = {
+  reel: "bg-reel-suave text-reel",
+  historia: "bg-historia-suave text-historia",
+  post: "bg-post-suave text-post",
+  carrusel: "bg-carrusel-suave text-carrusel",
+};
+
+export function EtiquetaFormato({ formato }: { formato: Formato }) {
+  return (
+    <span
+      className={unir(
+        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
+        estilosFormato[formato],
+      )}
+    >
+      {FORMATOS[formato].nombre}
+    </span>
+  );
+}
+
+/* ---------- Línea dorada (separador) ---------- */
+
+export function LineaDorada({ className }: { className?: string }) {
+  return (
+    <hr
+      className={unir(
+        "h-px border-0 bg-gradient-to-r from-transparent via-dorado-linea to-transparent",
+        className,
+      )}
+    />
+  );
+}
+
+/* ---------- Saludo en letra manuscrita ---------- */
+
+export function Saludo({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={unir("font-manuscrita text-4xl leading-none text-dorado", className)}>{children}</p>
+  );
+}
+
+/* ---------- Barra de avance ("5 de 7") ---------- */
+
+export function BarraAvance({ hechas, total, titulo }: { hechas: number; total: number; titulo: string }) {
+  const porcentaje = total === 0 ? 0 : Math.round((hechas / total) * 100);
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between text-sm">
+        <span className="text-texto-suave">{titulo}</span>
+        <span className="font-semibold">
+          {hechas} de {total}
+        </span>
+      </div>
+      <div
+        className="h-2 overflow-hidden rounded-full bg-borde/70"
+        role="progressbar"
+        aria-valuenow={hechas}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-label={titulo}
+      >
+        <div className="h-full rounded-full bg-vino" style={{ width: `${porcentaje}%` }} />
+      </div>
+    </div>
+  );
+}
