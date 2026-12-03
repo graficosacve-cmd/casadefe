@@ -105,3 +105,58 @@ export function textoAvisoNuevaTarea(t: {
   if (t.titulo) frase += ` («${t.titulo}»)`;
   return `Tienes una tarea nueva: te toca ${frase} ${MOMENTOS[t.momento].enFrase} del ${fechaLarga(t.fechaCulto).toLowerCase()}.`;
 }
+
+/* ---------- Estados ---------- */
+
+export type EstadoTarea =
+  | "pendiente"
+  | "hecha"
+  | "en_revision"
+  | "aprobada"
+  | "cambios_pedidos";
+
+export const ESTADOS: Record<
+  EstadoTarea,
+  { nombre: string; tono: "neutro" | "hecho" | "dorado" | "pendiente" }
+> = {
+  pendiente: { nombre: "Pendiente", tono: "neutro" },
+  hecha: { nombre: "Hecha", tono: "hecho" },
+  en_revision: { nombre: "En revisión", tono: "dorado" },
+  aprobada: { nombre: "Aprobada", tono: "hecho" },
+  cambios_pedidos: { nombre: "Cambios pedidos", tono: "pendiente" },
+};
+
+/** ¿La tarea ya está terminada del todo? */
+export const estaTerminada = (estado: string) =>
+  estado === "hecha" || estado === "aprobada";
+
+/** ¿La persona tiene que hacer algo? (en revisión = espera al líder) */
+export const necesitaAccion = (estado: string) =>
+  estado === "pendiente" || estado === "cambios_pedidos";
+
+/** Texto del botón de cada tarea, según su tipo y estado. */
+export function textoBoton(tipo: string, estado: string) {
+  if (estaTerminada(estado)) {
+    if (tipo === "fotos") return "Subidas";
+    if (tipo === "video") return "Subido";
+    if (tipo === "anotaciones") return "Notas enviadas";
+    if (tipo === "diseno" || tipo === "reel") return "Aprobado";
+    return "Hecho";
+  }
+  if (estado === "cambios_pedidos") return "Subir nueva versión";
+  if (estado === "en_revision") return "Ver entrega";
+  switch (tipo) {
+    case "fotos":
+      return "Marcar «Subidas»";
+    case "video":
+      return "Marcar «Subido»";
+    case "anotaciones":
+      return "Escribir notas";
+    case "diseno":
+      return "Entregar diseño";
+    case "reel":
+      return "Entregar reel";
+    default:
+      return "Hecho";
+  }
+}

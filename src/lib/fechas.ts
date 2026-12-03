@@ -20,7 +20,7 @@ export function fechaCorta(fecha: string) {
       month: "short",
       timeZone: "UTC",
     })
-    .replace(/\./g, "");
+    .replace(/[.,]/g, "");
 }
 
 /** Hoy en la zona de la iglesia, como "2026-12-03" */
