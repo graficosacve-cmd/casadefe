@@ -88,10 +88,9 @@ Los archivos de la carpeta `supabase/` se pegan en **Supabase → SQL Editor →
 3. `03_entrar.sql`: la entrada con nombre y PIN.
 4. `04_imagenes.sql`: dónde se guardan las imágenes de los diseños.
 
-**Personas de prueba** (se pueden desactivar en Más → Equipo cuando ya esté el equipo real):
+**Personas de prueba:** ya se borraron. El archivo `02_datos_prueba.sql` solo sirve para una base nueva y vacía; no lo vuelvas a correr en la base real.
 
-| Nombre | Rol | PIN |
-|---|---|---|
+---|---|---|
 | Daniel (prueba) | Líder | 1111 |
 | María (prueba) | Miembro | 2222 |
 | Pedro (prueba) | Miembro | 3333 |
